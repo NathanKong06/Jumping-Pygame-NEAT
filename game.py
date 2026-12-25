@@ -4,21 +4,24 @@ from sys import exit
 HEIGHT = 720
 WIDTH = 1280
 GROUND_HEIGHT = 600
+GAME_NAME = "NEAT Runner"
 
-def display_score(screen: pygame.Surface, font: pygame.font.Font, start_time: int) -> None:
-    current_time = pygame.time.get_ticks() // 1000 - start_time
+def display_score(screen: pygame.Surface, font: pygame.font.Font, start_time: int) -> int:
+    current_time = pygame.time.get_ticks() // 1000 - start_time # Subtract start time to get the elapsed time
     score_surface = font.render(f"Score: {current_time}", False, (64, 64, 64))
     score_rectangle = score_surface.get_rect(topleft = (10, 10))
     screen.blit(score_surface, score_rectangle)
+    return current_time
 
 def main() -> None:
     pygame.init()
     screen = pygame.display.set_mode((WIDTH, HEIGHT))
-    pygame.display.set_caption("NEAT Runner")
+    pygame.display.set_caption(GAME_NAME)
     clock = pygame.time.Clock()
     font = pygame.font.Font("font/Pixeltype.ttf", 50)
-    game_active = True
+    game_active = False
     start_time = 0
+    score = 0
     
     sky = pygame.image.load("images/Sky.jpeg").convert()
     ground = pygame.image.load("images/Ground.jpeg").convert()
@@ -31,7 +34,19 @@ def main() -> None:
     player_scaled = pygame.transform.scale(player, (player.get_width() // 7, player.get_height() // 7))
     player_rectangle = player_scaled.get_rect(topleft = (100, GROUND_HEIGHT - player_scaled.get_height() + 10))
     player_rectangle.width -= 10
+
     player_gravity = 0
+
+    player_stand = pygame.image.load("images/player/player_stand.png").convert_alpha()
+    player_stand_scaled = pygame.transform.scale(player_stand, (player_stand.get_width() // 5, player_stand.get_height() // 5))
+    player_stand_scaled = pygame.transform.rotozoom(player_stand_scaled, 0, 1.5) # Scale up the player stand image by 1.5 times
+    player_stand_rectangle = player_stand_scaled.get_rect(center = (WIDTH/2, HEIGHT/2))
+
+    game_name = font.render(GAME_NAME, False, (111, 196, 169))
+    game_name_rectangle = game_name.get_rect(center = (WIDTH/2, HEIGHT/2 - 200))
+
+    game_message = font.render("Press SPACE to run", False, (111, 196, 169))
+    game_message_rectangle = game_message.get_rect(center = (WIDTH/2, HEIGHT/2 + 250))
 
     while True:
         for event in pygame.event.get():
@@ -55,7 +70,7 @@ def main() -> None:
         if game_active: 
             screen.blit(sky, (0,0)) # Block image transfer (blit)
             screen.blit(ground, (0,GROUND_HEIGHT)) 
-            display_score(screen, font, start_time)
+            score = display_score(screen, font, start_time)
 
             mech_enemy_rectangle.x -= 10
             if mech_enemy_rectangle.right <= 0:
@@ -87,7 +102,17 @@ def main() -> None:
                 game_active = False
         else:
             # Game over screen
-            screen.fill("Yellow")
+            screen.fill((94, 129, 162))
+            screen.blit(player_stand_scaled, player_stand_rectangle)
+
+            score_message = font.render(f"Your score: {score}", False, (111, 196, 169))
+            score_message_rectangle = score_message.get_rect(center = (WIDTH/2, HEIGHT/2 + 250))
+            screen.blit(game_name, game_name_rectangle)
+
+            if score == 0:
+                screen.blit(game_message, game_message_rectangle)
+            else:
+                screen.blit(score_message, score_message_rectangle)
 
         pygame.display.update()
         clock.tick(60)
