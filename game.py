@@ -28,6 +28,30 @@ def obstacle_movement(obstacle_list: list[pygame.Rect], screen: pygame.Surface, 
     else:
         return []
 
+def get_player_hitbox(rect: pygame.Rect) -> pygame.Rect:
+    return pygame.Rect(rect.left + 15, rect.top + 6, rect.width - 17, rect.height - 6)
+
+def get_mech_hitbox(rect: pygame.Rect) -> pygame.Rect:
+    top = rect.centery - 72
+    return pygame.Rect(rect.x + 30, top, rect.width - 60, rect.bottom - 60 - top)
+
+def get_flying_hitbox(rect: pygame.Rect) -> pygame.Rect:
+    return rect.inflate(-40, -40)
+
+def collisions(player_rectangle: pygame.Rect, obstacle_list: list[pygame.Rect], mech_enemy_height: int) -> bool:
+    player_hitbox = get_player_hitbox(player_rectangle)
+    mech_top = GROUND_HEIGHT - mech_enemy_height + 60 # Same test obstacle_movement uses
+
+    for obstacle_rectangle in obstacle_list:
+        if obstacle_rectangle.top == mech_top:
+            obstacle_hitbox = get_mech_hitbox(obstacle_rectangle)
+        else:
+            obstacle_hitbox = get_flying_hitbox(obstacle_rectangle)
+
+        if player_hitbox.colliderect(obstacle_hitbox):
+            return False
+    return True
+
 def main() -> None:
     pygame.init()
     screen = pygame.display.set_mode((WIDTH, HEIGHT))
@@ -111,17 +135,13 @@ def main() -> None:
             # Obstacle movement
             obstacle_rect_list = obstacle_movement(obstacle_rect_list, screen, mech_enemy_scaled, flying_enemy_scaled)
 
-            # Modify rectangles for more accurate collision detection
-            left = player_rectangle.left + 15
-            top = player_rectangle.top + 6
-            right = player_rectangle.right - 2
-            bottom = player_rectangle.bottom
-            player_hitbox = pygame.Rect(left, top, right - left, bottom - top)
-
+            game_active = collisions(player_rectangle, obstacle_rect_list, mech_enemy_scaled.get_height())
+            
         else:
             # Game over screen
             screen.fill((94, 129, 162))
             screen.blit(player_stand_scaled, player_stand_rectangle)
+            obstacle_rect_list.clear() # Clear the obstacle list when the game is over
 
             score_message = font.render(f"Your score: {score}", False, (111, 196, 169))
             score_message_rectangle = score_message.get_rect(center = (WIDTH/2, HEIGHT/2 + 250))
