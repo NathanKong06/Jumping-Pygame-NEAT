@@ -5,6 +5,12 @@ HEIGHT = 720
 WIDTH = 1280
 GROUND_HEIGHT = 600
 
+def display_score(screen: pygame.Surface, font: pygame.font.Font, start_time: int) -> None:
+    current_time = pygame.time.get_ticks() // 1000 - start_time
+    score_surface = font.render(f"Score: {current_time}", False, (64, 64, 64))
+    score_rectangle = score_surface.get_rect(topleft = (10, 10))
+    screen.blit(score_surface, score_rectangle)
+
 def main() -> None:
     pygame.init()
     screen = pygame.display.set_mode((WIDTH, HEIGHT))
@@ -12,11 +18,10 @@ def main() -> None:
     clock = pygame.time.Clock()
     font = pygame.font.Font("font/Pixeltype.ttf", 50)
     game_active = True
+    start_time = 0
     
     sky = pygame.image.load("images/Sky.jpeg").convert()
     ground = pygame.image.load("images/Ground.jpeg").convert()
-    score = font.render("Score: 0", True, (64, 64, 64))
-    score_rectangle = score.get_rect(topleft = (10, 10))
 
     mech_enemy = pygame.image.load("images/mech_enemy/mech_enemy2.png").convert_alpha()
     mech_enemy_scaled = pygame.transform.scale(mech_enemy, (mech_enemy.get_width() // 4, mech_enemy.get_height() // 4))
@@ -45,11 +50,12 @@ def main() -> None:
                     mech_enemy_rectangle.left = WIDTH
                     player_rectangle.bottom = GROUND_HEIGHT
                     player_gravity = 0
+                    start_time = pygame.time.get_ticks() // 1000
 
         if game_active: 
             screen.blit(sky, (0,0)) # Block image transfer (blit)
             screen.blit(ground, (0,GROUND_HEIGHT)) 
-            screen.blit(score, score_rectangle)
+            display_score(screen, font, start_time)
 
             mech_enemy_rectangle.x -= 10
             if mech_enemy_rectangle.right <= 0:
