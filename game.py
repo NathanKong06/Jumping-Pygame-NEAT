@@ -14,11 +14,15 @@ def display_score(screen: pygame.Surface, font: pygame.font.Font, start_time: in
     screen.blit(score_surface, score_rectangle)
     return current_time
 
-def obstacle_movement(obstacle_list: list[pygame.Rect], screen: pygame.Surface, mech_enemy_scaled: pygame.Surface) -> list[pygame.Rect]:
+def obstacle_movement(obstacle_list: list[pygame.Rect], screen: pygame.Surface, mech_enemy_scaled: pygame.Surface, flying_enemy_scaled: pygame.Surface) -> list[pygame.Rect]:
     if obstacle_list:
         for obstacle_rectangle in obstacle_list:
             obstacle_rectangle.x -= 10 # Move the obstacles to the left
-            screen.blit(mech_enemy_scaled, obstacle_rectangle)
+            if obstacle_rectangle.top == ( GROUND_HEIGHT - mech_enemy_scaled.get_height() + 60 ): # Check if the obstacle is a mech enemy
+                screen.blit(mech_enemy_scaled, obstacle_rectangle)
+            else: # The obstacle is a flying enemy
+                screen.blit(flying_enemy_scaled, obstacle_rectangle)
+
         obstacle_list = [obstacle for obstacle in obstacle_list if obstacle.x > -300] # Remove obstacles that have moved off the screen
         return obstacle_list
     else:
@@ -40,7 +44,9 @@ def main() -> None:
     # Obstacles
     mech_enemy = pygame.image.load("images/mech_enemy/mech_enemy2.png").convert_alpha()
     mech_enemy_scaled = pygame.transform.scale(mech_enemy, (mech_enemy.get_width() // 4, mech_enemy.get_height() // 4))
-    mech_enemy_rectangle = mech_enemy_scaled.get_rect(topleft = (WIDTH/2, GROUND_HEIGHT - mech_enemy_scaled.get_height() + 60))
+
+    flying_enemy = pygame.image.load("images/flying_enemy/flying_enemy1.png").convert_alpha()
+    flying_enemy_scaled = pygame.transform.scale(flying_enemy, (flying_enemy.get_width() // 4, flying_enemy.get_height() // 4))
 
     obstacle_rect_list = []
 
@@ -81,20 +87,20 @@ def main() -> None:
                 # Reset the game when the player presses space after a collision
                 if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
                     game_active = True
-                    mech_enemy_rectangle.left = WIDTH
                     player_rectangle.bottom = GROUND_HEIGHT
                     player_gravity = 0
                     start_time = pygame.time.get_ticks() // 1000
 
             if event.type == obstacle_timer and game_active:
-                obstacle_rect_list.append(mech_enemy_scaled.get_rect(topleft = (randint(WIDTH - 100, WIDTH + 100), GROUND_HEIGHT - mech_enemy_scaled.get_height() + 60)))
+                if randint(0, 2): # Randomly choose between mech enemy and flying enemy
+                    obstacle_rect_list.append(mech_enemy_scaled.get_rect(topleft = (randint(WIDTH - 100, WIDTH + 100), GROUND_HEIGHT - mech_enemy_scaled.get_height() + 60)))
+                else:
+                    obstacle_rect_list.append(flying_enemy_scaled.get_rect(topleft = (randint(WIDTH - 100, WIDTH + 100), GROUND_HEIGHT - flying_enemy_scaled.get_height() - 150)))
 
         if game_active: 
             screen.blit(sky, (0,0)) # Block image transfer (blit)
             screen.blit(ground, (0,GROUND_HEIGHT)) 
             score = display_score(screen, font, start_time)
-
-            screen.blit(mech_enemy_scaled, mech_enemy_rectangle)
 
             player_gravity += 1
             player_rectangle.y += player_gravity
@@ -103,7 +109,7 @@ def main() -> None:
             screen.blit(player_scaled, player_rectangle)
 
             # Obstacle movement
-            obstacle_rect_list = obstacle_movement(obstacle_rect_list, screen, mech_enemy_scaled)
+            obstacle_rect_list = obstacle_movement(obstacle_rect_list, screen, mech_enemy_scaled, flying_enemy_scaled)
 
             # Modify rectangles for more accurate collision detection
             left = player_rectangle.left + 15
@@ -112,15 +118,6 @@ def main() -> None:
             bottom = player_rectangle.bottom
             player_hitbox = pygame.Rect(left, top, right - left, bottom - top)
 
-            mech_hitbox = pygame.Rect(
-                mech_enemy_rectangle.x + 30,
-                mech_enemy_rectangle.centery - 72,
-                mech_enemy_rectangle.width - 60,
-                (mech_enemy_rectangle.bottom - (mech_enemy_rectangle.centery - 72)) - 60,
-            )
-
-            if player_hitbox.colliderect(mech_hitbox):
-                game_active = False
         else:
             # Game over screen
             screen.fill((94, 129, 162))
