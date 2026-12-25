@@ -28,9 +28,6 @@ def obstacle_movement(obstacle_list: list[pygame.Rect], screen: pygame.Surface, 
     else:
         return []
 
-def get_player_hitbox(rect: pygame.Rect) -> pygame.Rect:
-    return pygame.Rect(rect.left + 15, rect.top + 6, rect.width - 17, rect.height - 6)
-
 def get_mech_hitbox(rect: pygame.Rect) -> pygame.Rect:
     top = rect.centery - 72
     return pygame.Rect(rect.x + 30, top, rect.width - 60, rect.bottom - 60 - top)
@@ -38,8 +35,7 @@ def get_mech_hitbox(rect: pygame.Rect) -> pygame.Rect:
 def get_flying_hitbox(rect: pygame.Rect) -> pygame.Rect:
     return rect.inflate(-40, -40)
 
-def collisions(player_rectangle: pygame.Rect, obstacle_list: list[pygame.Rect], mech_enemy_height: int) -> bool:
-    player_hitbox = get_player_hitbox(player_rectangle)
+def collisions(player_hitbox: pygame.Rect, obstacle_list: list[pygame.Rect], mech_enemy_height: int) -> bool:
     mech_top = GROUND_HEIGHT - mech_enemy_height + 60 # Same test obstacle_movement uses
 
     for obstacle_rectangle in obstacle_list:
@@ -117,6 +113,9 @@ def main() -> None:
     obstacle_timer = pygame.USEREVENT + 1
     pygame.time.set_timer(obstacle_timer, 1500)
 
+    body = player_scaled_1.get_bounding_rect(min_alpha = 128) # Ignore faint pixels
+    player_hitbox = pygame.Rect(0, 0, body.width - 20, body.height - 6)
+
     while True:
         for event in pygame.event.get():
             if event.type == pygame.QUIT: # Close the window
@@ -151,15 +150,17 @@ def main() -> None:
             if player_rectangle.bottom >= GROUND_HEIGHT: # Keep player on the ground
                 player_rectangle.bottom = GROUND_HEIGHT
             player_scaled, player_index = player_animation(player_rectangle, player_index, player_walk, player_scaled_jump)
-            screen.blit(player_scaled, player_rectangle)
+            sprite_rectangle = player_scaled.get_rect(midbottom = player_rectangle.midbottom) # Line up the feet
+            screen.blit(player_scaled, sprite_rectangle)
+
+            # Fit the hitbox to the non-transparent pixels of the current frame
+            visible = player_scaled.get_bounding_rect(min_alpha = 128).move(sprite_rectangle.topleft)
+            player_hitbox.midbottom = visible.midbottom
 
             # Obstacle movement
             obstacle_rect_list = obstacle_movement(obstacle_rect_list, screen, mech_enemy_scaled, flying_enemy_scaled)
 
-            game_active = collisions(player_rectangle, obstacle_rect_list, mech_enemy_scaled.get_height())
-            
-            # Show player_rectangle for debugging purposes
-            pygame.draw.rect(screen, (255, 0, 0), player_rectangle, 2) # Draw a red rectangle around the player hitbox
+            game_active = collisions(player_hitbox, obstacle_rect_list, mech_enemy_scaled.get_height())
 
         else:
             # Game over screen
