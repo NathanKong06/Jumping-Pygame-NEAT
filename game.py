@@ -5,7 +5,7 @@ from random import randint
 HEIGHT = 720
 WIDTH = 1280
 GROUND_HEIGHT = 600
-GAME_NAME = "NEAT Runner"
+GAME_NAME = "NEAT Mech Dash"
 
 def display_score(screen: pygame.Surface, font: pygame.font.Font, start_time: int) -> int:
     current_time = pygame.time.get_ticks() // 1000 - start_time # Subtract start time to get the elapsed time
@@ -136,7 +136,7 @@ def main() -> None:
             obstacle_rect_list = obstacle_movement(obstacle_rect_list, screen, mech_enemy_scaled, flying_enemy_scaled)
 
             game_active = collisions(player_rectangle, obstacle_rect_list, mech_enemy_scaled.get_height())
-            
+
         else:
             # Game over screen
             screen.fill((94, 129, 162))
