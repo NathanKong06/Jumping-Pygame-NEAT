@@ -35,13 +35,13 @@ def main() -> None:
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_SPACE: # Jump on space bar
                     if player_rectangle.bottom >= GROUND_HEIGHT: # Only jump on the ground
-                        player_gravity = -22
+                        player_gravity = -25 
 
         screen.blit(sky, (0,0)) # Block image transfer (blit)
         screen.blit(ground, (0,GROUND_HEIGHT)) 
         screen.blit(score, score_rectangle)
 
-        # mech_enemy_rectangle.x -= 10
+        mech_enemy_rectangle.x -= 10
         if mech_enemy_rectangle.right <= 0:
             mech_enemy_rectangle.left = WIDTH
 
@@ -53,12 +53,23 @@ def main() -> None:
             player_rectangle.bottom = GROUND_HEIGHT
         screen.blit(player_scaled, player_rectangle)
 
-        pygame.draw.rect(screen, "Red", player_rectangle, 2) # Draw rectangle around player
-        pygame.draw.rect(screen, "Blue", mech_enemy_rectangle, 2) # Draw rectangle around mech_enemy
+        # Modify rectangles for more accurate collision detection
+        left = player_rectangle.left + 15
+        top = player_rectangle.top + 6
+        right = player_rectangle.right - 2
+        bottom = player_rectangle.bottom
+        player_hitbox = pygame.Rect(left, top, right - left, bottom - top)
 
-        # if player_rectangle.colliderect(mech_enemy_rectangle):
-        #     pygame.quit()
-        #     exit()
+        mech_hitbox = pygame.Rect(
+            mech_enemy_rectangle.x + 30,
+            mech_enemy_rectangle.centery - 72,
+            mech_enemy_rectangle.width - 60,
+            (mech_enemy_rectangle.bottom - (mech_enemy_rectangle.centery - 72)) - 60,
+        )
+
+        if player_hitbox.colliderect(mech_hitbox):
+            pygame.quit()
+            exit()
 
         pygame.display.update()
         clock.tick(60)
