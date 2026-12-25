@@ -48,7 +48,6 @@ def collisions(player_hitbox: pygame.Rect, obstacle_list: list[pygame.Rect], mec
             return False
     return True
 
-
 def player_animation(player_rectangle: pygame.Rect, player_index: float, player_walk: list[pygame.Surface], player_scaled_jump: pygame.Surface) -> tuple[pygame.Surface, float]:
     if player_rectangle.bottom < GROUND_HEIGHT: # Jumping
         player = player_scaled_jump
@@ -73,12 +72,22 @@ def main() -> None:
     ground = pygame.image.load("images/Ground.jpeg").convert()
 
     # Obstacles
-    mech_enemy = pygame.image.load("images/mech_enemy/mech_enemy2.png").convert_alpha()
-    mech_enemy_scaled = pygame.transform.scale(mech_enemy, (mech_enemy.get_width() // 4, mech_enemy.get_height() // 4))
+    mech_enemy_1 = pygame.image.load("images/mech_enemy/mech_enemy2.png").convert_alpha()
+    mech_enemy_scaled_1 = pygame.transform.scale(mech_enemy_1, (mech_enemy_1.get_width() // 4, mech_enemy_1.get_height() // 4))
+    mech_enemy_2 = pygame.image.load("images/mech_enemy/mech_enemy1.png").convert_alpha()
+    mech_enemy_scaled_2 = pygame.transform.scale(mech_enemy_2, (mech_enemy_2.get_width() // 4, mech_enemy_2.get_height() // 4))
+    mech_enemy_frames = [mech_enemy_scaled_1, mech_enemy_scaled_2]
+    mech_enemy_index = 0
+    mech_enemy = mech_enemy_frames[mech_enemy_index]
 
-    flying_enemy = pygame.image.load("images/flying_enemy/flying_enemy1.png").convert_alpha()
-    flying_enemy_scaled = pygame.transform.scale(flying_enemy, (flying_enemy.get_width() // 4, flying_enemy.get_height() // 4))
-
+    flying_enemy_1 = pygame.image.load("images/flying_enemy/flying_enemy1.png").convert_alpha()
+    flying_enemy_scaled_1 = pygame.transform.scale(flying_enemy_1, (flying_enemy_1.get_width() // 4, flying_enemy_1.get_height() // 4))
+    flying_enemy_2 = pygame.image.load("images/flying_enemy/flying_enemy2.png").convert_alpha()
+    flying_enemy_scaled_2 = pygame.transform.scale(flying_enemy_2, (flying_enemy_2.get_width() // 4, flying_enemy_2.get_height() // 4))
+    flying_enemy_frames = [flying_enemy_scaled_1, flying_enemy_scaled_2]
+    flying_enemy_index = 0
+    flying_enemy = flying_enemy_frames[flying_enemy_index]
+    
     obstacle_rect_list = []
 
     player_index = 0
@@ -113,6 +122,11 @@ def main() -> None:
     obstacle_timer = pygame.USEREVENT + 1
     pygame.time.set_timer(obstacle_timer, 1500)
 
+    mech_enemy_animation_timer = pygame.USEREVENT + 2
+    pygame.time.set_timer(mech_enemy_animation_timer, 500)
+    flying_enemy_animation_timer = pygame.USEREVENT + 3
+    pygame.time.set_timer(flying_enemy_animation_timer, 350)
+
     body = player_scaled_1.get_bounding_rect(min_alpha = 128) # Ignore faint pixels
     player_hitbox = pygame.Rect(0, 0, body.width - 20, body.height - 6)
 
@@ -134,12 +148,25 @@ def main() -> None:
                     player_gravity = 0
                     start_time = pygame.time.get_ticks() // 1000
 
-            if event.type == obstacle_timer and game_active:
-                if randint(0, 2): # Randomly choose between mech enemy and flying enemy
-                    obstacle_rect_list.append(mech_enemy_scaled.get_rect(topleft = (randint(WIDTH - 100, WIDTH + 100), GROUND_HEIGHT - mech_enemy_scaled.get_height() + 60)))
-                else:
-                    obstacle_rect_list.append(flying_enemy_scaled.get_rect(topleft = (randint(WIDTH - 100, WIDTH + 100), GROUND_HEIGHT - flying_enemy_scaled.get_height() - 150)))
-
+            if game_active:
+                if event.type == obstacle_timer:
+                    if randint(0, 2): # Randomly choose between mech enemy and flying enemy
+                        obstacle_rect_list.append(mech_enemy.get_rect(topleft = (randint(WIDTH - 100, WIDTH + 100), GROUND_HEIGHT - mech_enemy.get_height() + 60)))
+                    else:
+                        obstacle_rect_list.append(flying_enemy.get_rect(topleft = (randint(WIDTH - 100, WIDTH + 100), GROUND_HEIGHT - flying_enemy.get_height() - 150)))
+                if event.type == mech_enemy_animation_timer:
+                    if mech_enemy_index == 0:
+                        mech_enemy_index = 1
+                    else:
+                       mech_enemy_index = 0
+                    mech_enemy = mech_enemy_frames[mech_enemy_index]
+                if event.type == flying_enemy_animation_timer:
+                    if flying_enemy_index == 0:
+                        flying_enemy_index = 1
+                    else:
+                       flying_enemy_index = 0
+                    flying_enemy = flying_enemy_frames[flying_enemy_index]
+            
         if game_active: 
             screen.blit(sky, (0,0)) # Block image transfer (blit)
             screen.blit(ground, (0,GROUND_HEIGHT)) 
@@ -158,9 +185,9 @@ def main() -> None:
             player_hitbox.midbottom = visible.midbottom
 
             # Obstacle movement
-            obstacle_rect_list = obstacle_movement(obstacle_rect_list, screen, mech_enemy_scaled, flying_enemy_scaled)
+            obstacle_rect_list = obstacle_movement(obstacle_rect_list, screen, mech_enemy, flying_enemy)
 
-            game_active = collisions(player_hitbox, obstacle_rect_list, mech_enemy_scaled.get_height())
+            game_active = collisions(player_hitbox, obstacle_rect_list, mech_enemy.get_height())
 
         else:
             # Game over screen
