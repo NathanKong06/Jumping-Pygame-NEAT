@@ -11,6 +11,7 @@ def main() -> None:
     pygame.display.set_caption("NEAT Runner")
     clock = pygame.time.Clock()
     font = pygame.font.Font("font/Pixeltype.ttf", 50)
+    game_active = True
     
     sky = pygame.image.load("images/Sky.jpeg").convert()
     ground = pygame.image.load("images/Ground.jpeg").convert()
@@ -32,44 +33,55 @@ def main() -> None:
             if event.type == pygame.QUIT: # Close the window
                 pygame.quit()
                 exit()
-            if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_SPACE: # Jump on space bar
-                    if player_rectangle.bottom >= GROUND_HEIGHT: # Only jump on the ground
-                        player_gravity = -25 
+            if game_active:
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_SPACE: # Jump on space bar
+                        if player_rectangle.bottom >= GROUND_HEIGHT: # Only jump on the ground
+                            player_gravity = -25 
+            else:
+                # Reset the game when the player presses space after a collision
+                if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+                    game_active = True
+                    mech_enemy_rectangle.left = WIDTH
+                    player_rectangle.bottom = GROUND_HEIGHT
+                    player_gravity = 0
 
-        screen.blit(sky, (0,0)) # Block image transfer (blit)
-        screen.blit(ground, (0,GROUND_HEIGHT)) 
-        screen.blit(score, score_rectangle)
+        if game_active: 
+            screen.blit(sky, (0,0)) # Block image transfer (blit)
+            screen.blit(ground, (0,GROUND_HEIGHT)) 
+            screen.blit(score, score_rectangle)
 
-        mech_enemy_rectangle.x -= 10
-        if mech_enemy_rectangle.right <= 0:
-            mech_enemy_rectangle.left = WIDTH
+            mech_enemy_rectangle.x -= 10
+            if mech_enemy_rectangle.right <= 0:
+                mech_enemy_rectangle.left = WIDTH
 
-        screen.blit(mech_enemy_scaled, mech_enemy_rectangle)
+            screen.blit(mech_enemy_scaled, mech_enemy_rectangle)
 
-        player_gravity += 1
-        player_rectangle.y += player_gravity
-        if player_rectangle.bottom >= GROUND_HEIGHT: # Keep player on the ground
-            player_rectangle.bottom = GROUND_HEIGHT
-        screen.blit(player_scaled, player_rectangle)
+            player_gravity += 1
+            player_rectangle.y += player_gravity
+            if player_rectangle.bottom >= GROUND_HEIGHT: # Keep player on the ground
+                player_rectangle.bottom = GROUND_HEIGHT
+            screen.blit(player_scaled, player_rectangle)
 
-        # Modify rectangles for more accurate collision detection
-        left = player_rectangle.left + 15
-        top = player_rectangle.top + 6
-        right = player_rectangle.right - 2
-        bottom = player_rectangle.bottom
-        player_hitbox = pygame.Rect(left, top, right - left, bottom - top)
+            # Modify rectangles for more accurate collision detection
+            left = player_rectangle.left + 15
+            top = player_rectangle.top + 6
+            right = player_rectangle.right - 2
+            bottom = player_rectangle.bottom
+            player_hitbox = pygame.Rect(left, top, right - left, bottom - top)
 
-        mech_hitbox = pygame.Rect(
-            mech_enemy_rectangle.x + 30,
-            mech_enemy_rectangle.centery - 72,
-            mech_enemy_rectangle.width - 60,
-            (mech_enemy_rectangle.bottom - (mech_enemy_rectangle.centery - 72)) - 60,
-        )
+            mech_hitbox = pygame.Rect(
+                mech_enemy_rectangle.x + 30,
+                mech_enemy_rectangle.centery - 72,
+                mech_enemy_rectangle.width - 60,
+                (mech_enemy_rectangle.bottom - (mech_enemy_rectangle.centery - 72)) - 60,
+            )
 
-        if player_hitbox.colliderect(mech_hitbox):
-            pygame.quit()
-            exit()
+            if player_hitbox.colliderect(mech_hitbox):
+                game_active = False
+        else:
+            # Game over screen
+            screen.fill("Yellow")
 
         pygame.display.update()
         clock.tick(60)
