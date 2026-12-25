@@ -142,6 +142,8 @@ def main() -> None:
             screen.fill((94, 129, 162))
             screen.blit(player_stand_scaled, player_stand_rectangle)
             obstacle_rect_list.clear() # Clear the obstacle list when the game is over
+            player_rectangle.midbottom = (100, GROUND_HEIGHT) # Reset the player position when the game is over
+            player_gravity = 0
 
             score_message = font.render(f"Your score: {score}", False, (111, 196, 169))
             score_message_rectangle = score_message.get_rect(center = (WIDTH/2, HEIGHT/2 + 250))
