@@ -52,6 +52,17 @@ def collisions(player_rectangle: pygame.Rect, obstacle_list: list[pygame.Rect], 
             return False
     return True
 
+
+def player_animation(player_rectangle: pygame.Rect, player_index: float, player_walk: list[pygame.Surface], player_scaled_jump: pygame.Surface) -> tuple[pygame.Surface, float]:
+    if player_rectangle.bottom < GROUND_HEIGHT: # Jumping
+        player = player_scaled_jump
+    else: # Walking
+        player_index += 0.1 # Increment the index by a fraction to slow down the animation speed
+        if player_index >= len(player_walk):
+            player_index = 0
+        player = player_walk[int(player_index)] 
+    return player, player_index
+        
 def main() -> None:
     pygame.init()
     screen = pygame.display.set_mode((WIDTH, HEIGHT))
@@ -74,9 +85,18 @@ def main() -> None:
 
     obstacle_rect_list = []
 
-    player = pygame.image.load("images/player/player_walk1.png").convert_alpha()
-    player_scaled = pygame.transform.scale(player, (player.get_width() // 7, player.get_height() // 7))
-    player_rectangle = player_scaled.get_rect(topleft = (100, GROUND_HEIGHT - player_scaled.get_height() + 10))
+    player_index = 0
+    player_walk_1 = pygame.image.load("images/player/player_walk1.png").convert_alpha()
+    player_scaled_1 = pygame.transform.scale(player_walk_1, (player_walk_1.get_width() // 7, player_walk_1.get_height() // 7))
+    player_walk_2 = pygame.image.load("images/player/player_walk2.png").convert_alpha()
+    player_scaled_2 = pygame.transform.scale(player_walk_2, (player_walk_2.get_width() // 6, player_walk_2.get_height() // 6))
+    player_jump = pygame.image.load("images/player/player_jump.png").convert_alpha()
+    player_scaled_jump = pygame.transform.scale(player_jump, (player_jump.get_width() // 5, player_jump.get_height() // 5))
+    
+    player_walk = [player_scaled_1, player_scaled_2]
+
+    player = player_walk[player_index]
+    player_rectangle = player.get_rect(topleft = (100, GROUND_HEIGHT - player.get_height() + 10))
     player_rectangle.width -= 10
 
     player_gravity = 0
@@ -130,12 +150,16 @@ def main() -> None:
             player_rectangle.y += player_gravity
             if player_rectangle.bottom >= GROUND_HEIGHT: # Keep player on the ground
                 player_rectangle.bottom = GROUND_HEIGHT
+            player_scaled, player_index = player_animation(player_rectangle, player_index, player_walk, player_scaled_jump)
             screen.blit(player_scaled, player_rectangle)
 
             # Obstacle movement
             obstacle_rect_list = obstacle_movement(obstacle_rect_list, screen, mech_enemy_scaled, flying_enemy_scaled)
 
             game_active = collisions(player_rectangle, obstacle_rect_list, mech_enemy_scaled.get_height())
+            
+            # Show player_rectangle for debugging purposes
+            pygame.draw.rect(screen, (255, 0, 0), player_rectangle, 2) # Draw a red rectangle around the player hitbox
 
         else:
             # Game over screen
