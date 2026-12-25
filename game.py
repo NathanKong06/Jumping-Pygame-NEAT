@@ -52,7 +52,7 @@ def player_animation(player_rectangle: pygame.Rect, player_index: float, player_
     if player_rectangle.bottom < GROUND_HEIGHT: # Jumping
         player = player_scaled_jump
     else: # Walking
-        player_index += 0.1 # Increment the index by a fraction to slow down the animation speed
+        player_index += 0.05 # Increment the index by a fraction to slow down the animation speed
         if player_index >= len(player_walk):
             player_index = 0
         player = player_walk[int(player_index)] 
@@ -94,7 +94,7 @@ def main() -> None:
     player_walk_1 = pygame.image.load("images/player/player_walk1.png").convert_alpha()
     player_scaled_1 = pygame.transform.scale(player_walk_1, (player_walk_1.get_width() // 7, player_walk_1.get_height() // 7))
     player_walk_2 = pygame.image.load("images/player/player_walk2.png").convert_alpha()
-    player_scaled_2 = pygame.transform.scale(player_walk_2, (player_walk_2.get_width() // 6, player_walk_2.get_height() // 6))
+    player_scaled_2 = pygame.transform.scale(player_walk_2, (player_walk_2.get_width() // 7, player_walk_2.get_height() // 7))
     player_jump = pygame.image.load("images/player/player_jump.png").convert_alpha()
     player_scaled_jump = pygame.transform.scale(player_jump, (player_jump.get_width() // 5, player_jump.get_height() // 5))
     
@@ -123,7 +123,7 @@ def main() -> None:
     pygame.time.set_timer(obstacle_timer, 1500)
 
     mech_enemy_animation_timer = pygame.USEREVENT + 2
-    pygame.time.set_timer(mech_enemy_animation_timer, 500)
+    pygame.time.set_timer(mech_enemy_animation_timer, 400)
     flying_enemy_animation_timer = pygame.USEREVENT + 3
     pygame.time.set_timer(flying_enemy_animation_timer, 350)
 
