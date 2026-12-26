@@ -9,10 +9,10 @@ GAME_NAME = "NEAT Mech Dash"
 FPS = 60
 
 START_SPEED = 10 # Pixels an obstacle moves per frame at the start of a run
-MAX_SPEED = 20 # Speed stops increasing here so the game stays beatable
-SPEED_UP_EVERY = 12 * FPS # Gain 1 speed every 12 seconds (top speed after 2 minutes)
+MAX_SPEED = 40 # Speed stops increasing here
+SPEED_UP_EVERY = 6 * FPS # Gain 1 speed every 6 seconds (top speed after 3 minutes)
 START_SPAWN_INTERVAL = 90 # Frames between obstacles at the start (1.5 seconds)
-MIN_SPAWN_INTERVAL = 70 # Never shorter than this, since a jump lasts about 50 frames
+MIN_SPAWN_INTERVAL = 60 # Never shorter than this, since a jump lasts about 50 frames
 
 # How many frames each enemy animation frame stays on screen
 MECH_ANIMATION_INTERVAL = 24 # 0.4 seconds
@@ -144,7 +144,7 @@ def main() -> None:
                 if event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_SPACE: # Jump on space bar
                         if player_rectangle.bottom >= GROUND_HEIGHT: # Only jump on the ground
-                            player_gravity = -24
+                            player_gravity = -23 # This is the intial jump velocity, this is extremely difficult on purpose to make the game extremelychallenging
             else:
                 # Reset the game when the player presses space after a collision
                 if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
@@ -172,7 +172,7 @@ def main() -> None:
             # Spawn a new obstacle just around the right edge of the screen
             if frame_count >= next_spawn_frame:
                 # Each speed step shortens the wait for the next obstacle by 2 frames
-                next_spawn_frame = frame_count + max(START_SPAWN_INTERVAL - (speed - START_SPEED) * 2, MIN_SPAWN_INTERVAL)
+                next_spawn_frame = frame_count + max(START_SPAWN_INTERVAL - (speed - START_SPEED) * 2, MIN_SPAWN_INTERVAL) + randint(0, 40)
                 x = randint(WIDTH - 100, WIDTH + 100)
                 if randint(0, 2): # Randomly choose between mech enemy and flying enemy
                     obstacle_rect_list.append(("mech", mech_enemy.get_rect(topleft = (x, GROUND_HEIGHT - mech_enemy.get_height() + 60))))
