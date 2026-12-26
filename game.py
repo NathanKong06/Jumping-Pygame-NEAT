@@ -13,6 +13,7 @@ MAX_SPEED = 40 # Speed stops increasing here
 SPEED_UP_EVERY = 6 * FPS # Gain 1 speed every 6 seconds (top speed after 3 minutes)
 START_SPAWN_INTERVAL = 90 # Frames between obstacles at the start (1.5 seconds)
 MIN_SPAWN_INTERVAL = 60 # Never shorter than this, since a jump lasts about 50 frames
+PLAYER_GRAVITY = -23 # This is the intial jump velocity, this is extremely difficult on purpose to make the game extremely challenging
 
 # How many frames each enemy animation frame stays on screen
 MECH_ANIMATION_INTERVAL = 24 # 0.4 seconds
@@ -144,7 +145,7 @@ def main() -> None:
                 if event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_SPACE: # Jump on space bar
                         if player_rectangle.bottom >= GROUND_HEIGHT: # Only jump on the ground
-                            player_gravity = -23 # This is the intial jump velocity, this is extremely difficult on purpose to make the game extremelychallenging
+                            player_gravity = PLAYER_GRAVITY 
             else:
                 # Reset the game when the player presses space after a collision
                 if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:

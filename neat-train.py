@@ -106,7 +106,7 @@ def play(runners, images, title):
         for runner in runners:
             output = runner.network.activate(get_inputs(runner, obstacles, speed))[0]
             if output > 0.5 and runner.rect.bottom >= game.GROUND_HEIGHT:
-                runner.velocity = -23 # Same as game.py
+                runner.velocity = game.PLAYER_GRAVITY
 
         # Same rules as game.py for speed and spawning
         speed = min(game.START_SPEED + frame // game.SPEED_UP_EVERY, game.MAX_SPEED)
